@@ -1,0 +1,13 @@
+#!/bin/bash
+# Sway schová floating okna (i pinentry) za fullscreen aplikaci na stejné
+# ploše. Proto: před otevřením pinentry fullscreen dočasně vypnout a po
+# zavření ho zase zapnout. Samotný pinentry dělá /usr/local/bin/pinentry-rbw.
+# stdin/stdout (Assuan protokol) se jen přeposílá, proto bez exec.
+export SWAYSOCK="${SWAYSOCK:-$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | head -1)}"
+fs_id=$(swaymsg -t get_tree 2>/dev/null | jq -r 'first(.. | objects | select(.type=="workspace") | select(any(.. | objects; .focused==true)) | .. | objects | select(.fullscreen_mode==1 and .type=="con") | .id) // empty' 2>/dev/null)
+
+if [ -n "$fs_id" ]; then
+    swaymsg "[con_id=$fs_id] fullscreen disable" >/dev/null 2>&1
+    trap 'swaymsg "[con_id=$fs_id] fullscreen enable" >/dev/null 2>&1' EXIT
+fi
+/usr/local/bin/pinentry-rbw-orig "$@"

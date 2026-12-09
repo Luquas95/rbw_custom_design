@@ -1,0 +1,3 @@
+#!/bin/bash
+# $mod+b: Bitwarden přes wofi (dřív walker + elephant).
+exec "$(dirname "$0")/bitwarden-wofi"

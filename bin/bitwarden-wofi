@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Bitwarden (rbw) přes wofi: hledání v celém vaultu a akce nad položkou.
+
+Nahrazuje walker + elephant-bitwarden, struktura stejná jako dřív:
+kořen (Synchronizovat, Generovat heslo, Přidat novou položku, složky abecedně,
+bez složky, pod nimi všechny položky pro hledání psaním) -> položky ve složce
+-> akce (Esc = o úroveň zpět).
+Akce provádí ~/.local/bin/bitwarden-menu-copy <id> <password|username|totp|edit|delete>.
+"""
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.expanduser("~/.config/sway/scripts"))
+try:
+    import menustyle as ms  # noqa: E402  (ikony podle stylu menu, volitelné)
+except ImportError:
+    class ms:  # bez menustyle: čisté texty bez ikon
+        label = staticmethod(lambda name, key=None: name)
+
+COPY = os.path.expanduser("~/.local/bin/bitwarden-menu-copy")
+ACTIONS = [  # pevné pořadí jako ve Walkeru (nesetřídit!)
+    ("Kopírovat uživatelské jméno", "username"),
+    ("Kopírovat heslo", "password"),
+    ("Kopírovat TOTP", "totp"),
+    ("Upravit položku", "edit"),
+    ("Smazat položku", "delete"),
+]
+COMMANDS = [  # pevné pořadí na začátku kořenového menu
+    ("Synchronizovat", "bitwarden-sync"),
+    ("Generovat heslo", "bitwarden-generate"),
+    ("Přidat novou položku", "bitwarden-add"),
+]
+
+
+def wofi(lines, prompt, height=460):
+    p = subprocess.run(
+        ["wofi", "--dmenu", "--allow-images", "--parse-search", "-i", "--sort-order=default", "--cache-file=/dev/null",
+         "--height", str(height), "-p", prompt],
+        input="\n".join(lines), capture_output=True, text=True)
+    out = p.stdout.strip() if p.returncode == 0 else ""
+    if ":text:" in out:  # řádek s ikonou: "img:cesta:text:Název"
+        out = out.split(":text:", 1)[1]
+    return out or None
+
+
+def notify(msg):
+    subprocess.run(["notify-send", "Bitwarden", msg])
+
+
+def load_items():
+    p = subprocess.run(["rbw", "list", "--fields", "id,name,user,folder", "--raw"],
+                       capture_output=True, text=True)
+    if p.returncode != 0:
+        return None  # zamčeno/zrušeno pinentry
+    out = []
+    for it in json.loads(p.stdout):
+        out.append({"id": it["id"], "name": it["name"], "user": it.get("user") or "",
+                    "folder": (it.get("folder") or "").strip()})
+    return out
+
+
+def labels_for(items, with_folder):
+    """Řádky "název — uživatel" (volitelně se složkou) -> id; duplicity rozliší id."""
+    lines = {}
+    for it in items:
+        label = f"{it['folder']} / {it['name']}" if with_folder and it["folder"] else it["name"]
+        if it["user"]:
+            label += f"  —  {it['user']}"
+        if label in lines:
+            label += f"  ·{it['id'][:6]}"
+        lines[label] = it["id"]
+    return lines
+
+
+NONE = "Bez složky"
+
+
+def main():
+    if "--check" in sys.argv:  # jen počty (pro test, bez výpisu obsahu)
+        items = load_items()
+        print("zamčeno/chyba" if items is None else f"{len(items)} položek, "
+              f"{len({i['folder'] for i in items if i['folder']})} složek")
+        return
+    if subprocess.run(["rbw", "unlock"]).returncode != 0:
+        return
+    items = load_items()
+    if items is None:
+        return
+    groups = {}
+    for it in items:
+        groups.setdefault(it["folder"], []).append(it)
+    folders = sorted((f for f in groups if f), key=str.casefold)
+    # Kořen: příkazy napevno nahoře, složky abecedně, "bez složky", a POD NIMI všechny
+    # položky vaultu -> psaní v kořeni hledá hned v celém vaultu (jako ve Walkeru).
+    root = {name: ("cmd", cmd) for name, cmd in COMMANDS}
+    for f in folders:
+        root[f] = ("folder", f)
+    if "" in groups:
+        root[NONE] = ("folder", "")
+    all_lines = labels_for(sorted(items, key=lambda i: (i["name"].lower(), i["user"].lower())),
+                           with_folder=True)
+    for label, item_id in all_lines.items():
+        while label in root:  # kolize s názvem složky/příkazu
+            label += "\u200b"
+        root[label] = ("item", item_id)
+    n_top = len(root) - len(all_lines)
+    keys = list(root)
+    while True:
+        top = wofi([ms.label(n, "item" if root[n][0] == "item" else
+                    ("folder" if root[n][0] == "folder" and n != NONE else None)) for n in keys],
+                   "Bitwarden: ")
+        if top not in root:
+            return
+        kind, val = root[top]
+        if kind == "cmd":
+            subprocess.Popen([os.path.expanduser(f"~/.local/bin/{val}")], start_new_session=True)
+            return
+        if kind == "item":
+            if choose_action(val):
+                return
+            continue
+        subset = sorted(groups[val], key=lambda i: (i["name"].lower(), i["user"].lower()))
+        lines = labels_for(subset, with_folder=False)
+        while True:
+            choice = wofi([ms.label(n, "item") for n in lines], f"{top}: ")
+            if choice not in lines:
+                break  # Esc -> zpět do kořene
+            if choose_action(lines[choice]):
+                return
+
+
+def choose_action(item_id):
+    """Nabídka akcí; vrací True, když se akce provedla (Esc = False -> zpět)."""
+    action = wofi([ms.label(a) for a, _ in ACTIONS], "Akce: ", height=330)
+    field = dict(ACTIONS).get(action) if action else None
+    if not field:
+        return False
+    subprocess.Popen([COPY, item_id, field], start_new_session=True)
+    return True
+
+
+if __name__ == "__main__":
+    main()
