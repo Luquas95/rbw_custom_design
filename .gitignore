@@ -9,5 +9,9 @@ __pycache__/
 .idea/
 .vscode/
 
+# Secrets / local environment
+.env
+.env.*
+
 # Local rbw config (use rbw/config.example.json as the template)
 rbw/config.json
