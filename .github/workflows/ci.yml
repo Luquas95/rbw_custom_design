@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck -x -s bash -S warning \
+            bin/bitwarden-add bin/bitwarden-generate bin/bitwarden-launcher \
+            bin/bitwarden-menu-copy bin/bitwarden-sync bin/pinentry-rbw \
+            bin/pinentry-rbw-orig bin/rbw-rofi-menu \
+            bin/.bitwarden-lib.sh bin/.bitwarden-editor-fill
+      - name: Python syntax
+        run: python3 -m py_compile bin/bitwarden-wofi
+      - name: JSON syntax
+        run: python3 -m json.tool rbw/config.example.json > /dev/null

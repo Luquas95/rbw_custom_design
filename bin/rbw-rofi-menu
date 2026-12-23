@@ -164,7 +164,7 @@ case "$kind" in
             mon=$(hyprctl monitors -j | jq -r '.[] | select(.focused==true) | .name')
             THEME="$HOME/.config/rofi/bitwarden.rasi"
             name=$(rbw list --fields id,name --raw 2>/dev/null | jq -r --arg id "$a" '.[] | select(.id==$id) | .name')
-            confirm=$(printf 'Zrušit\nSmazat "%s"\n' "$name" | rofi -dmenu -p "Opravdu smazat?" -theme "$THEME" -m "$mon" </dev/null) || confirm=""
+            confirm=$(printf 'Zrušit\nSmazat "%s"\n' "$name" | rofi -dmenu -p "Opravdu smazat?" -theme "$THEME" -m "$mon") || confirm=""
             if [[ "$confirm" == "Smazat \"$name\"" ]]; then
                 if rbw remove "$a" 2>/dev/null; then
                     notify-send "Bitwarden" "Položka '$name' smazána"
