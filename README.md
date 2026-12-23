@@ -18,7 +18,7 @@ locking) — this repo is just a UI layer on top of it.
 
 ![Screenshot of the menu (fake demo data)](docs/screenshot.png)
 
-> Earlier versions (up to `v1.0.0`) used `walker` + `elephant`
+> Earlier versions (up to `1.0.0`) used `walker` + `elephant`
 > (`elephant-bitwarden` provider). That frontend was dropped: it needed a
 > persistent daemon that had to be restarted after every vault change and
 > caused most of the bugs described under "Known issues". The old scripts are

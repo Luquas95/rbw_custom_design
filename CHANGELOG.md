@@ -9,9 +9,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `rbw-rofi-menu`: the delete confirmation dialog was empty because
   `</dev/null` overrode the piped options, so a delete could never be confirmed.
 
+### Changed
+- Release tags no longer use the `v` prefix (`v1.5.0` → `1.5.0`).
+
 ### Added
 - CI (ShellCheck, Python and JSON syntax), pre-commit config, Dependabot for
-  GitHub Actions, `.gitignore`, `SECURITY.md` and this changelog.
+  GitHub Actions (pinned to a commit SHA), `.gitignore`, `SECURITY.md` and
+  this changelog.
 
 ## [1.5.0] - 2026-12-09
 
@@ -24,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   adding an entry you choose "Bez složky" / "Nová složka…" explicitly.
 - `pinentry-rbw` is now a wrapper that turns fullscreen off while the password
   prompt is open; the former wrapper is `pinentry-rbw-orig`.
-- README rewritten for wofi, including upgrade steps from v1.0.0.
+- README rewritten for wofi, including upgrade steps from 1.0.0.
 
 ### Removed
 - `bitwarden-generate-menus`, `wait-for-elephant` and the elephant/walker
