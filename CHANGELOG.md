@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Fixed
+- `rbw-rofi-menu`: the delete confirmation dialog was empty because
+  `</dev/null` overrode the piped options, so a delete could never be confirmed.
+
+### Added
+- CI (ShellCheck, Python and JSON syntax), pre-commit config, Dependabot for
+  GitHub Actions, `.gitignore`, `SECURITY.md` and this changelog.
+
+## [1.5.0] - 2026-12-09
+
+### Changed
+- New `bin/bitwarden-wofi` frontend (wofi instead of walker + elephant):
+  folders, search across the whole vault and a per-entry action menu (copy
+  username/password/TOTP, edit, delete). Reads `rbw list` fresh on every open;
+  nothing is cached on disk and no daemon needs restarting.
+- Prompts for generating/adding entries and confirming deletes use wofi. When
+  adding an entry you choose "Bez složky" / "Nová složka…" explicitly.
+- `pinentry-rbw` is now a wrapper that turns fullscreen off while the password
+  prompt is open; the former wrapper is `pinentry-rbw-orig`.
+- README rewritten for wofi, including upgrade steps from v1.0.0.
+
+### Removed
+- `bitwarden-generate-menus`, `wait-for-elephant` and the elephant/walker
+  systemd drop-ins.
+
+## [1.0.0]
+
+- First release (walker + elephant frontend).
+

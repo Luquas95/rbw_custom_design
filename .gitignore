@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Editor / OS
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+
+# Local rbw config (use rbw/config.example.json as the template)
+rbw/config.json
