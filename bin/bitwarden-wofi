@@ -34,11 +34,15 @@ COMMANDS = [  # pevné pořadí na začátku kořenového menu
 ]
 
 
-def wofi(lines, prompt, height=460):
+def wofi(lines, prompt, height=460, search_only_from=None):
+    """search_only_from = řádky od tohoto indexu jsou vidět až při psaní (vlastní build wofi)."""
     p = subprocess.run(
         ["wofi", "--dmenu", "--allow-images", "--parse-search", "-i", "--sort-order=default", "--cache-file=/dev/null",
-         "--height", str(height), "-p", prompt],
+         "--height", str(height), "-p", prompt,
+         *(["-D", f"search_only_from={search_only_from}"] if search_only_from is not None else [])],
         input="\n".join(lines), capture_output=True, text=True)
+    if p.returncode == 3:  # menu zavřeno kliknutím mimo (obal wofi vrací 3) = zavřít vše, ne krok zpět
+        sys.exit(0)
     out = p.stdout.strip() if p.returncode == 0 else ""
     if ":text:" in out:  # řádek s ikonou: "img:cesta:text:Název"
         out = out.split(":text:", 1)[1]
@@ -110,7 +114,7 @@ def main():
     while True:
         top = wofi([ms.label(n, "item" if root[n][0] == "item" else
                     ("folder" if root[n][0] == "folder" and n != NONE else None)) for n in keys],
-                   "Bitwarden: ")
+                   "Bitwarden: ", search_only_from=n_top)
         if top not in root:
             return
         kind, val = root[top]

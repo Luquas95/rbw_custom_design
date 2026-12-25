@@ -43,6 +43,21 @@ $mod+b (Sway)
             Esc = one level back
 ```
 
+### Optional wofi extensions
+
+`bitwarden-wofi` works with stock wofi. Two things improve if your `wofi`
+supports them; without them the menu behaves as described above.
+
+- **Entries only while searching.** The root level passes
+  `-D search_only_from=N` (N = number of commands and folders). A wofi build
+  that understands this option hides the entries until you start typing, so
+  the root shows just the commands and folders. Stock wofi ignores the option
+  and lists every entry below the folders.
+- **Clicking outside closes the menu.** If `wofi` on your `PATH` is a wrapper
+  that closes the menu on a click outside of it, let it exit with status `3`.
+  `bitwarden-wofi` then quits completely instead of treating the click like
+  Esc (one level back).
+
 Actions on an entry call `bin/bitwarden-menu-copy <id> <action>`, which does a
 direct `rbw get`/`rbw code`/`rbw edit`/`rbw remove` call and sends the value to
 the clipboard via `wl-copy --sensitive` (auto-clearing the clipboard after 45s
