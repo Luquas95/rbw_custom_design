@@ -19,7 +19,7 @@ jobs:
           shellcheck -x -s bash -S warning \
             bin/bitwarden-add bin/bitwarden-generate bin/bitwarden-launcher \
             bin/bitwarden-menu-copy bin/bitwarden-sync bin/pinentry-rbw \
-            bin/pinentry-rbw-orig bin/rbw-rofi-menu \
+            bin/pinentry-rbw-orig \
             bin/.bitwarden-lib.sh bin/.bitwarden-editor-fill
       - name: Python syntax
         run: python3 -m py_compile bin/bitwarden-wofi

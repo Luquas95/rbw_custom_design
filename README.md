@@ -73,9 +73,6 @@ entries with icons. Without it, the menu shows plain text — nothing else
 changes. The menu look itself comes from your normal wofi
 `~/.config/wofi/style.css`.
 
-`bin/rbw-rofi-menu` is an older alternative frontend (rofi script-mode) —
-functional, but not wired to any keybinding. Kept for reference.
-
 ## Dependencies
 
 - `rbw` (Bitwarden CLI) + `pinentry-gtk`
@@ -86,10 +83,9 @@ functional, but not wired to any keybinding. Kept for reference.
 
 ## Installation
 
-1. Copy `bin/bitwarden-*`, `bin/.bitwarden-*` and `bin/rbw-rofi-menu` to
-   `~/.local/bin/` (keep them executable; `.bitwarden-lib.sh` and
-   `.bitwarden-editor-fill` must keep their leading dot — they're used by
-   exact name).
+1. Copy `bin/bitwarden-*` and `bin/.bitwarden-*` to `~/.local/bin/` (keep them
+   executable; `.bitwarden-lib.sh` and `.bitwarden-editor-fill` must keep their
+   leading dot — they're used by exact name).
 2. Install the pinentry wrappers **as root** (the master password goes
    through them, so they should not be writable by your user):
 
